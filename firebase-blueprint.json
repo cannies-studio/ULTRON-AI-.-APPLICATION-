@@ -1,0 +1,684 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Core ULTRON user profile, role, school membership, token accounting, rewards, and appearance settings.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "fullName": { "type": "string" },
+        "nickname": { "type": "string" },
+        "role": { "type": "string", "enum": ["STUDENT", "PARENT", "TEACHER", "PRINCIPAL", "ADMIN"] },
+        "schoolId": { "type": "string" },
+        "schoolName": { "type": "string" },
+        "className": { "type": "string" },
+        "section": { "type": "string" },
+        "rollNumber": { "type": "string" },
+        "language": { "type": "string" },
+        "verificationStatus": { "type": "string", "enum": ["NOT_SUBMITTED", "PENDING_REVIEW", "VERIFIED", "REJECTED", "RESUBMISSION_REQUIRED"] },
+        "verificationReason": { "type": "string" },
+        "plan": { "type": "string", "enum": ["FREE", "BASIC", "PRO"] },
+        "tokensUsed": { "type": "integer" },
+        "tokensLimit": { "type": "integer" },
+        "planExpiresAt": { "type": "string", "format": "date-time" },
+        "xp": { "type": "integer" },
+        "ultronPoints": { "type": "integer" },
+        "streakDays": { "type": "integer" },
+        "longestStreak": { "type": "integer" },
+        "lastActiveDate": { "type": "string" },
+        "badges": { "type": "array" },
+        "leaderboardOptIn": { "type": "boolean" },
+        "suspended": { "type": "boolean" },
+        "onboardingCompleted": { "type": "boolean" },
+        "marksObtained": { "type": "integer" },
+        "marksMax": { "type": "integer" },
+        "hardestSubject": { "type": "string" },
+        "selfLevel": { "type": "string" },
+        "themeMode": { "type": "string" },
+        "accentPreset": { "type": "string" },
+        "customAccentHex": { "type": "string" },
+        "wallpaperId": { "type": "string" },
+        "bgBlur": { "type": "number" },
+        "bgDim": { "type": "number" },
+        "fontScale": { "type": "string" },
+        "cardDensity": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "fullName", "nickname", "role", "schoolId", "schoolName", "language", "verificationStatus", "plan", "tokensUsed", "tokensLimit", "xp", "ultronPoints", "createdAt", "updatedAt"]
+    },
+    "PrivateVerification": {
+      "title": "PrivateVerification",
+      "description": "Owner and Admin only private PII, DPDP consent, and compressed ID card OCR data.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "dateOfBirth": { "type": "string" },
+        "age": { "type": "integer" },
+        "guardianConsent": { "type": "boolean" },
+        "guardianEmail": { "type": "string" },
+        "idCardBase64": { "type": "string" },
+        "ocrName": { "type": "string" },
+        "ocrSchool": { "type": "string" },
+        "ocrIdNumber": { "type": "string" },
+        "aadhaarDetected": { "type": "boolean" },
+        "matchSummary": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "age", "guardianConsent", "createdAt", "updatedAt"]
+    },
+    "UserMedia": {
+      "title": "UserMedia",
+      "description": "Private user study images and custom wallpaper metadata.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "mediaType": { "type": "string", "enum": ["WALLPAPER", "STUDY_IMAGE", "AVATAR"] },
+        "label": { "type": "string" },
+        "dataBase64": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "mediaType", "dataBase64", "createdAt", "updatedAt"]
+    },
+    "School": {
+      "title": "School",
+      "description": "Isolated school portal metadata requiring admin approval.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "city": { "type": "string" },
+        "status": { "type": "string", "enum": ["PENDING", "APPROVED", "REJECTED"] },
+        "createdByUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "status", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "VerificationRequest": {
+      "title": "VerificationRequest",
+      "description": "Verification and join request reviewed by Admins.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "userName": { "type": "string" },
+        "userEmail": { "type": "string" },
+        "role": { "type": "string" },
+        "schoolId": { "type": "string" },
+        "schoolName": { "type": "string" },
+        "idNumber": { "type": "string" },
+        "hasIdCard": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["NOT_SUBMITTED", "PENDING_REVIEW", "VERIFIED", "REJECTED", "RESUBMISSION_REQUIRED"] },
+        "reason": { "type": "string" },
+        "ocrSummary": { "type": "string" },
+        "reviewedBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "userName", "role", "schoolId", "schoolName", "hasIdCard", "status", "createdAt", "updatedAt"]
+    },
+    "AdminNotice": {
+      "title": "AdminNotice",
+      "description": "Administrative notices such as teachers logging in without an ID card or new school requests.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "noticeType": { "type": "string", "enum": ["TEACHER_NO_ID", "NEW_SCHOOL", "DUPLICATE_ID"] },
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "schoolId": { "type": "string" },
+        "resolved": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "noticeType", "title", "message", "resolved", "createdAt", "updatedAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Verified ULTRON platform administrator keyed by lowercase email address.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "createdAt"]
+    },
+    "UsageLog": {
+      "title": "UsageLog",
+      "description": "Write-once per-event token usage record readable by admins for analytics.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "role": { "type": "string", "enum": ["STUDENT", "PARENT", "TEACHER", "PRINCIPAL", "ADMIN"] },
+        "schoolId": { "type": "string" },
+        "feature": { "type": "string", "enum": ["CHAT", "IMAGE", "VIDEO", "QUIZ", "FLASHCARD", "SYLLABUS", "FOCUS"] },
+        "tokensCharged": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "role", "schoolId", "feature", "tokensCharged", "createdAt"]
+    },
+    "UsageDaily": {
+      "title": "UsageDaily",
+      "description": "Daily usage, signup, and approved revenue rollup keyed by YYYY-MM-DD dateKey.",
+      "type": "object",
+      "properties": {
+        "totalTokens": { "type": "integer" },
+        "activeUsers": { "type": "integer" },
+        "newUsers": { "type": "integer" },
+        "paymentsApproved": { "type": "integer" },
+        "revenueInr": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["totalTokens", "activeUsers", "newUsers", "paymentsApproved", "revenueInr", "updatedAt"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "Private Ultron AI chat session.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "title": { "type": "string" },
+        "subjectTag": { "type": "string" },
+        "language": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "title", "language", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Message inside a private Ultron AI chat conversation, with optional diagram, generated image, search sources, or live HTML sandbox.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "sender": { "type": "string", "enum": ["user", "model"] },
+        "text": { "type": "string" },
+        "persona": { "type": "string" },
+        "category": { "type": "string" },
+        "provider": { "type": "string" },
+        "model": { "type": "string" },
+        "latencyMs": { "type": "integer" },
+        "searchSourcesJson": { "type": "string" },
+        "sandboxHtml": { "type": "string" },
+        "diagramJson": { "type": "string" },
+        "imageBase64": { "type": "string" },
+        "imagePrompt": { "type": "string" },
+        "videoTitle": { "type": "string" },
+        "videoUrl": { "type": "string" },
+        "videoChannel": { "type": "string" },
+        "tokensCharged": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "sender", "text", "tokensCharged", "createdAt"]
+    },
+    "FlashcardDeck": {
+      "title": "FlashcardDeck",
+      "description": "Saved flashcard deck with spaced-repetition cards.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "title": { "type": "string" },
+        "subject": { "type": "string" },
+        "cardsJson": { "type": "string" },
+        "cardCount": { "type": "integer" },
+        "masteredCount": { "type": "integer" },
+        "xpAwarded": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "title", "subject", "cardsJson", "cardCount", "masteredCount", "xpAwarded", "createdAt", "updatedAt"]
+    },
+    "QuizRecord": {
+      "title": "QuizRecord",
+      "description": "Generated quiz with difficulty, questions, answers, and score.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "title": { "type": "string" },
+        "subject": { "type": "string" },
+        "difficulty": { "type": "string", "enum": ["EASY", "MEDIUM", "HARD"] },
+        "questionsJson": { "type": "string" },
+        "score": { "type": "integer" },
+        "totalQuestions": { "type": "integer" },
+        "completed": { "type": "boolean" },
+        "xpAwarded": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "title", "subject", "difficulty", "questionsJson", "score", "totalQuestions", "completed", "xpAwarded", "createdAt", "updatedAt"]
+    },
+    "SyllabusPlan": {
+      "title": "SyllabusPlan",
+      "description": "Extracted syllabus chapters, topics, summaries, and completion status.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "title": { "type": "string" },
+        "subject": { "type": "string" },
+        "chaptersJson": { "type": "string" },
+        "completedTopics": { "type": "integer" },
+        "totalTopics": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "title", "subject", "chaptersJson", "completedTopics", "totalTopics", "createdAt", "updatedAt"]
+    },
+    "StudyNote": {
+      "title": "StudyNote",
+      "description": "User-authored Markdown and rich study notes.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "title": { "type": "string" },
+        "subject": { "type": "string" },
+        "content": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "title", "subject", "content", "createdAt", "updatedAt"]
+    },
+    "FocusSession": {
+      "title": "FocusSession",
+      "description": "Focus timer session with server-validated elapsed timestamps and mode.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "durationMinutes": { "type": "integer" },
+        "mode": { "type": "string", "enum": ["NORMAL", "EXAM"] },
+        "localDateKey": { "type": "string" },
+        "status": { "type": "string", "enum": ["RUNNING", "PAUSED", "COMPLETED", "CANCELLED"] },
+        "pausedSeconds": { "type": "integer" },
+        "xpAwarded": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "durationMinutes", "mode", "localDateKey", "status", "pausedSeconds", "xpAwarded", "createdAt", "updatedAt"]
+    },
+    "StudyTask": {
+      "title": "StudyTask",
+      "description": "Task, revision reminder, or scheduled study item.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "subject": { "type": "string" },
+        "priority": { "type": "string", "enum": ["LOW", "MEDIUM", "HIGH"] },
+        "dueDateKey": { "type": "string" },
+        "recurrence": { "type": "string" },
+        "completed": { "type": "boolean" },
+        "xpAwarded": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "title", "subject", "priority", "dueDateKey", "completed", "xpAwarded", "createdAt", "updatedAt"]
+    },
+    "ActivityProgress": {
+      "title": "ActivityProgress",
+      "description": "Saved user progress and high scores for interactive Sims, 3D Studio, and Games.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "activityType": { "type": "string", "enum": ["SIM", "STUDIO_3D", "GAME"] },
+        "title": { "type": "string" },
+        "progressJson": { "type": "string" },
+        "bestScore": { "type": "integer" },
+        "xpAwarded": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "activityType", "title", "progressJson", "bestScore", "xpAwarded", "createdAt", "updatedAt"]
+    },
+    "XpLedgerEntry": {
+      "title": "XpLedgerEntry",
+      "description": "Write-once ledger guaranteeing single XP and ULTRON Points awards.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "sourceType": { "type": "string" },
+        "sourceId": { "type": "string" },
+        "xp": { "type": "integer" },
+        "ultronPoints": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "sourceType", "sourceId", "xp", "ultronPoints", "createdAt"]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Opt-in school/class nickname-only leaderboard score.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "schoolId": { "type": "string" },
+        "className": { "type": "string" },
+        "nickname": { "type": "string" },
+        "xp": { "type": "integer" },
+        "streakDays": { "type": "integer" },
+        "optIn": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "schoolId", "nickname", "xp", "streakDays", "optIn", "updatedAt"]
+    },
+    "PaymentRequest": {
+      "title": "PaymentRequest",
+      "description": "Manual UPI payment request keyed by 12-digit UTR.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "userName": { "type": "string" },
+        "userEmail": { "type": "string" },
+        "plan": { "type": "string", "enum": ["BASIC", "PRO"] },
+        "amountInr": { "type": "integer" },
+        "utr": { "type": "string" },
+        "screenshotBase64": { "type": "string" },
+        "status": { "type": "string", "enum": ["PENDING", "APPROVED", "REJECTED"] },
+        "rejectionReason": { "type": "string" },
+        "reviewedBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "userName", "userEmail", "plan", "amountInr", "utr", "status", "createdAt", "updatedAt"]
+    },
+    "PlatformConfig": {
+      "title": "PlatformConfig",
+      "description": "Admin-editable platform configuration for UPI ID, Focus Mode, and plan quotas.",
+      "type": "object",
+      "properties": {
+        "upiId": { "type": "string" },
+        "focusMode": { "type": "string", "enum": ["NORMAL", "EXAM"] },
+        "examEndDate": { "type": "string" },
+        "freeTokens": { "type": "integer" },
+        "basicTokens": { "type": "integer" },
+        "basicFirstPrice": { "type": "integer" },
+        "basicMonthlyPrice": { "type": "integer" },
+        "proFirstPrice": { "type": "integer" },
+        "proMonthlyPrice": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["upiId", "focusMode", "freeTokens", "basicTokens", "basicFirstPrice", "basicMonthlyPrice", "proFirstPrice", "proMonthlyPrice", "updatedAt"]
+    },
+    "SchoolClass": {
+      "title": "SchoolClass",
+      "description": "School-isolated classroom with join code, teacher owner, and member UIDs.",
+      "type": "object",
+      "properties": {
+        "schoolId": { "type": "string" },
+        "name": { "type": "string" },
+        "section": { "type": "string" },
+        "subject": { "type": "string" },
+        "room": { "type": "string" },
+        "joinCode": { "type": "string" },
+        "bannerColorHex": { "type": "string" },
+        "teacherUid": { "type": "string" },
+        "teacherName": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "archived": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["schoolId", "name", "section", "subject", "joinCode", "teacherUid", "teacherName", "memberUids", "archived", "createdAt", "updatedAt"]
+    },
+    "ClassPost": {
+      "title": "ClassPost",
+      "description": "Classroom stream announcement, assignment, attendance, online class, classboard stroke, or diary entry.",
+      "type": "object",
+      "properties": {
+        "schoolId": { "type": "string" },
+        "classId": { "type": "string" },
+        "authorUid": { "type": "string" },
+        "authorName": { "type": "string" },
+        "teacherUid": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "itemType": { "type": "string", "enum": ["STREAM", "CLASSWORK", "ATTENDANCE", "ONLINE_CLASS", "CLASSBOARD", "DIARY"] },
+        "title": { "type": "string" },
+        "body": { "type": "string" },
+        "metadataJson": { "type": "string" },
+        "status": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["schoolId", "classId", "authorUid", "authorName", "teacherUid", "memberUids", "itemType", "title", "body", "createdAt", "updatedAt"]
+    },
+    "DiarySignature": {
+      "title": "DiarySignature",
+      "description": "Immutable parent/guardian e-signature on a digital diary entry.",
+      "type": "object",
+      "properties": {
+        "schoolId": { "type": "string" },
+        "classId": { "type": "string" },
+        "entryId": { "type": "string" },
+        "signerUid": { "type": "string" },
+        "signerName": { "type": "string" },
+        "signerRole": { "type": "string", "enum": ["PARENT"] },
+        "signatureData": { "type": "string" },
+        "signedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["schoolId", "classId", "entryId", "signerUid", "signerName", "signerRole", "signatureData", "signedAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable administrative action log.",
+      "type": "object",
+      "properties": {
+        "actorUid": { "type": "string" },
+        "actorEmail": { "type": "string" },
+        "action": { "type": "string" },
+        "targetId": { "type": "string" },
+        "details": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorUid", "actorEmail", "action", "targetId", "details", "createdAt"]
+    },
+    "UserMemory": {
+      "title": "UserMemory",
+      "description": "Extracted user study preference, class, weak subject, goal, or exam date remembered by Ultron AI.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "fact": { "type": "string" },
+        "category": { "type": "string", "enum": ["CLASS", "WEAK_SUBJECT", "GOAL", "LANGUAGE", "EXAM_DATE", "GENERAL"] },
+        "importance": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "fact", "category", "importance", "createdAt", "updatedAt"]
+    },
+    "LearningReport": {
+      "title": "LearningReport",
+      "description": "Weekly student learning report summarizing topics studied, weak areas, and recommendations.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "weekKey": { "type": "string" },
+        "topicsStudied": { "type": "array" },
+        "weakAreas": { "type": "array" },
+        "suggestions": { "type": "array" },
+        "summary": { "type": "string" },
+        "sessionsCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "weekKey", "summary", "sessionsCount", "createdAt", "updatedAt"]
+    },
+    "TokenUsageRecord": {
+      "title": "TokenUsageRecord",
+      "description": "Per-request token accounting and feature usage record.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "feature": { "type": "string" },
+        "provider": { "type": "string" },
+        "model": { "type": "string" },
+        "tokensEstimated": { "type": "integer" },
+        "tokensCharged": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "feature", "provider", "model", "tokensCharged", "createdAt"]
+    },
+    "AnalyticsEvent": {
+      "title": "AnalyticsEvent",
+      "description": "Provider routing telemetry (provider, model, category, latency, success/error) for Admin Dashboard.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "provider": { "type": "string" },
+        "model": { "type": "string" },
+        "category": { "type": "string" },
+        "persona": { "type": "string" },
+        "tokensEstimated": { "type": "integer" },
+        "tokensCharged": { "type": "integer" },
+        "latencyMs": { "type": "integer" },
+        "success": { "type": "boolean" },
+        "errorCode": { "type": "integer" },
+        "errorMessage": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "provider", "model", "category", "tokensCharged", "latencyMs", "success", "createdAt"]
+    },
+    "PlanDefinition": {
+      "title": "PlanDefinition",
+      "description": "Admin-managed subscription plan limits, pricing, and UP redemption rules.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "enum": ["FREE", "BASIC", "PRO"] },
+        "monthlyTokenLimit": { "type": "integer" },
+        "firstMonthInr": { "type": "integer" },
+        "monthlyInr": { "type": "integer" },
+        "upRedeemCost": { "type": "integer" },
+        "dailyFocusNormal": { "type": "integer" },
+        "dailyFocusExam": { "type": "integer" },
+        "description": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "monthlyTokenLimit", "firstMonthInr", "monthlyInr", "upRedeemCost", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profile, role, token balance, rewards, and appearance settings."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/PrivateVerification" },
+      "description": "Private PII and ID card data readable only by owner and verified admins."
+    },
+    "/users/{userId}/media/{mediaId}": {
+      "schema": { "$ref": "#/entities/UserMedia" },
+      "description": "User-owned compressed images and wallpapers."
+    },
+    "/users/{userId}/conversations/{convId}": {
+      "schema": { "$ref": "#/entities/Conversation" },
+      "description": "Private Ultron AI conversations."
+    },
+    "/users/{userId}/conversations/{convId}/messages/{msgId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Messages inside private Ultron AI conversations."
+    },
+    "/users/{userId}/flashcardDecks/{deckId}": {
+      "schema": { "$ref": "#/entities/FlashcardDeck" },
+      "description": "User flashcard decks."
+    },
+    "/users/{userId}/quizzes/{quizId}": {
+      "schema": { "$ref": "#/entities/QuizRecord" },
+      "description": "User quizzes and results."
+    },
+    "/users/{userId}/syllabi/{syllabusId}": {
+      "schema": { "$ref": "#/entities/SyllabusPlan" },
+      "description": "User scanned syllabus plans."
+    },
+    "/users/{userId}/notes/{noteId}": {
+      "schema": { "$ref": "#/entities/StudyNote" },
+      "description": "User study notes."
+    },
+    "/users/{userId}/focusSessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/FocusSession" },
+      "description": "User focus sessions."
+    },
+    "/users/{userId}/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/StudyTask" },
+      "description": "User tasks and revision schedules."
+    },
+    "/users/{userId}/activity/{activityId}": {
+      "schema": { "$ref": "#/entities/ActivityProgress" },
+      "description": "User interactive Sims, 3D Studio, and Games progress and high scores."
+    },
+    "/users/{userId}/xpLedger/{ledgerId}": {
+      "schema": { "$ref": "#/entities/XpLedgerEntry" },
+      "description": "Single-award XP ledger."
+    },
+    "/leaderboardEntries/{userId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Opt-in nickname-only leaderboard entries."
+    },
+    "/schools/{schoolId}": {
+      "schema": { "$ref": "#/entities/School" },
+      "description": "Multi-tenant school portals."
+    },
+    "/verificationRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/VerificationRequest" },
+      "description": "Admin approval queue for user verification."
+    },
+    "/adminNotices/{noticeId}": {
+      "schema": { "$ref": "#/entities/AdminNotice" },
+      "description": "Admin notices for teachers without IDs or new schools."
+    },
+    "/admins/{email}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Seeded admin allowlist documents keyed by lowercase email."
+    },
+    "/usageLogs/{logId}": {
+      "schema": { "$ref": "#/entities/UsageLog" },
+      "description": "Write-once token usage logs readable by admins only."
+    },
+    "/usageDaily/{dateKey}": {
+      "schema": { "$ref": "#/entities/UsageDaily" },
+      "description": "Daily usage and revenue aggregates readable by admins only."
+    },
+    "/paymentRequests/{utr}": {
+      "schema": { "$ref": "#/entities/PaymentRequest" },
+      "description": "Manual UPI payment requests keyed by 12-digit UTR."
+    },
+    "/config/{docId}": {
+      "schema": { "$ref": "#/entities/PlatformConfig" },
+      "description": "Admin-managed platform config."
+    },
+    "/classes/{classId}": {
+      "schema": { "$ref": "#/entities/SchoolClass" },
+      "description": "School-isolated classes."
+    },
+    "/classes/{classId}/items/{itemId}": {
+      "schema": { "$ref": "#/entities/ClassPost" },
+      "description": "Classroom stream, classwork, attendance, online classes, classboard, and diary items."
+    },
+    "/classes/{classId}/items/{itemId}/signatures/{sigId}": {
+      "schema": { "$ref": "#/entities/DiarySignature" },
+      "description": "Immutable parent e-signatures on diary entries."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable admin audit log."
+    },
+    "/users/{userId}/memories/{memoryId}": {
+      "schema": { "$ref": "#/entities/UserMemory" },
+      "description": "Owner-only extracted study memories for Ultron AI personalization."
+    },
+    "/users/{userId}/learningReports/{reportId}": {
+      "schema": { "$ref": "#/entities/LearningReport" },
+      "description": "Owner-only weekly learning reports displayed on Home."
+    },
+    "/tokenUsage/{usageId}": {
+      "schema": { "$ref": "#/entities/TokenUsageRecord" },
+      "description": "Write-once token usage record readable by owner and admins."
+    },
+    "/analyticsEvents/{eventId}": {
+      "schema": { "$ref": "#/entities/AnalyticsEvent" },
+      "description": "Write-once AI router analytics and provider health logs readable by admins."
+    },
+    "/plans/{planId}": {
+      "schema": { "$ref": "#/entities/PlanDefinition" },
+      "description": "Subscription plans and UP redemption costs managed by admins."
+    }
+  }
+}
